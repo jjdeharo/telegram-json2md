@@ -477,7 +477,8 @@ tiene una casilla para ocultarlo. Se hace con la misma regla que la receta
 - **Sitio web**: en **Propiedades del proyecto → Código personalizado → HEAD**.
 - **SCORM** (y, según la receta del título de las páginas, también página única y
   ePub): ni el HEAD ni el **Pie de página** del código personalizado llegan a esos
-  formatos. La regla, sin las líneas `<style>` y `</style>`, va al final del archivo
+  formatos (está avisado al equipo en la incidencia
+  https://github.com/exelearning/exelearning/issues/2667, abierta). La regla, sin las líneas `<style>` y `</style>`, va al final del archivo
   `style.css` del estilo, que viaja con el contenido. Para editarlo sin instalar
   nada está el Editor de estilos para eXeLearning (EdEX),
   https://exe-style-editor.github.io/.
@@ -558,3 +559,20 @@ apartado se abre igual que si se pulsara: se puede cerrar y abrir los demás.
 cerrados en la vista previa con los once estilos del programa, y exportando como
 sitio web y como SCORM 1.2, en Chromium y en Firefox. No se ha probado en página
 única ni en ePub.
+
+---
+
+## Contar las palabras mientras se escribe
+
+La 4.0.6 no tiene ningún recuento de palabras ni de caracteres en el editor. El
+editor que usa eXeLearning (TinyMCE) tiene un complemento oficial que lo muestra en
+la barra inferior del editor y lo actualiza al escribir, pero eXeLearning no lo
+incluye. Está pedido al equipo en la incidencia
+https://github.com/exelearning/exelearning/issues/2828 (abierta).
+
+Mientras tanto, para saber cuántas palabras lleva un texto, se selecciona en el
+editor, se copia y se pega en un procesador de textos (LibreOffice, Word, Google
+Docs), que da el recuento. No es un recuento sobre la marcha.
+
+**Comprobado** el 29-11-2026: el complemento `wordcount` no está entre los del editor
+de la 4.0.6 ni en la versión en desarrollo (`main`, 23-11-2026).
