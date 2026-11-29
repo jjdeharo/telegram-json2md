@@ -14,8 +14,12 @@ para que los Markdown ya generados y los nuevos sean indistinguibles.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rico import texto_rico  # noqa: E402
 
 BASE = Path(__file__).resolve().parent.parent
 DATOS = BASE / "datos"
@@ -42,7 +46,7 @@ def _mensaje_a_dict(mensaje) -> dict:
         "type": "service" if mensaje.action else "message",
         "date": mensaje.date.isoformat(),
         "date_unixtime": str(int(mensaje.date.timestamp())),
-        "text": mensaje.text or "",
+        "text": mensaje.text or texto_rico(mensaje),   # los enriquecidos traen el texto aparte (rico.py)
         "text_entities": [],
     }
 

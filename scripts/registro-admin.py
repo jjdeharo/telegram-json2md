@@ -16,6 +16,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rico import texto_rico  # noqa: E402
+
 BASE = Path(__file__).resolve().parent.parent
 CONFIG = BASE / "config.json"
 SESION = BASE / "sesion" / "telegram"
@@ -65,7 +68,7 @@ async def guardar(cliente, grupo: str) -> int:
                 "autor_es_bot": getattr(autor, "bot", None),
                 "mensaje_id": m.id,
                 "mensaje_fecha_utc": m.date.isoformat() if m.date else None,
-                "texto": m.message or "",
+                "texto": m.message or texto_rico(m),
                 "adjunto": type(m.media).__name__ if m.media else None,
             })
         elif hasattr(ev.action, "prev_participant"):
