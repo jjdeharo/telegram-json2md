@@ -8,7 +8,7 @@ funciona y en cuáles no, y lo que no se ha podido probar se dice como tal.
 Este documento es una síntesis propia. **Cada afirmación indica de dónde sale**:
 el manual, el código del programa, un mensaje del grupo o la prueba hecha.
 
-Última revisión: 14 de noviembre de 2026.
+Última revisión: 29 de noviembre de 2026.
 
 ---
 
@@ -383,3 +383,178 @@ uno general. Al pasar el ratón por un icono se ve su nombre.
 
 **Probado** el 14-11-2026 con los archivos de eXeLearning 4.0.6 abiertos como
 web, en Chromium, con el estilo Neo.
+
+---
+
+## Fórmulas: qué LaTeX admite, la división con caja y los paquetes
+
+eXeLearning muestra las fórmulas con MathJax, que entiende la notación de LaTeX
+(fracciones, raíces, matrices, tablas) pero **no carga paquetes**: las órdenes de
+un paquete como `polynom` (`\polylongdiv`) salen en rojo, como orden desconocida.
+Para algo así hay dos salidas: escribirlo con la notación normal o hacer el
+dibujo fuera, recortarlo y ponerlo como imagen.
+
+**La división con caja**, como se hace en el aula (dividendo a la izquierda, el
+divisor en la caja, el cociente debajo y las restas en columna), se escribe con una
+tabla. Se pega en el icono de fórmulas (LaTeX) del editor de textos:
+
+```
+\begin{array}{r|l}
+2026 & \underline{4} \\
+\underline{-20}\phantom{26} & 506 \\
+\phantom{-}02\phantom{6} & \\
+\phantom{-0}26 & \\
+\underline{\phantom{-}-24} & \\
+\phantom{-0}2 &
+\end{array}
+```
+
+Los `\phantom{…}` son espacios invisibles para alinear las cifras: si algo queda
+torcido, se ajustan a ojo. Para la caja anglosajona (el divisor a la izquierda y
+la caja sobre el dividendo) está `\enclose{longdiv}{2026}`, que funciona sin
+cargar nada más.
+
+**Probado** el 29-11-2026 con eXeLearning 4.0.6 (los archivos del programa
+abiertos como web): la tabla y `\enclose{longdiv}` se ven bien, y `\polylongdiv`
+sale en rojo, en la vista previa y exportando como sitio web y como SCORM 1.2,
+abiertos en Chromium y en Firefox.
+
+### Dibujos de TikZ
+
+MathJax no dibuja TikZ, pero se puede usar **TikZJax**, que lo convierte en una
+imagen en el navegador. En un iDevice de texto, con el botón **Editar el código
+fuente (editor avanzado)**, se pega:
+
+```html
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+<script type="text/tikz">
+\begin{tikzpicture}
+\draw (0,0) circle (1cm);
+\draw (-1.5,0) -- (1.5,0);
+\node at (0,1.4) {$r = 1$};
+\end{tikzpicture}
+</script>
+```
+
+La primera línea carga TikZJax y la segunda etiqueta lleva el dibujo. Con la
+primera dentro del iDevice, el dibujo sale también en SCORM, al que no llega lo
+que se pone en el código de HEAD del proyecto. Si hay varios dibujos en la página,
+basta con cargar TikZJax una vez.
+
+**Probado** el 29-11-2026 con la 4.0.6: el dibujo, con su texto, se ve en la vista
+previa y exportando como sitio web y como SCORM 1.2, en Chromium y en Firefox.
+**Límites**: necesita Internet al ver el recurso (se carga de tikzjax.com), tarda
+unos segundos en dibujarse y no trae todas las bibliotecas de TikZ (en el grupo ya
+se avisó de que es limitado: https://t.me/eXeLearning/12075). No se ha probado sin
+conexión ni con bibliotecas como `chemfig`.
+
+---
+
+## Ocultar el título del proyecto
+
+El título del proyecto (el de la cabecera, encima del título de cada página) no
+tiene una casilla para ocultarlo. Se hace con la misma regla que la receta
+«Ocultar el título de todas las páginas», aplicada a ese título:
+
+```
+<style>
+.package-title {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+</style>
+```
+
+**Dónde se pone depende de cómo se exporte:**
+
+- **Sitio web**: en **Propiedades del proyecto → Código personalizado → HEAD**.
+- **SCORM** (y, según la receta del título de las páginas, también página única y
+  ePub): ni el HEAD ni el **Pie de página** del código personalizado llegan a esos
+  formatos. La regla, sin las líneas `<style>` y `</style>`, va al final del archivo
+  `style.css` del estilo, que viaja con el contenido. Para editarlo sin instalar
+  nada está el Editor de estilos para eXeLearning (EdEX),
+  https://exe-style-editor.github.io/.
+
+Como la de las páginas, la regla oculta el título a la vista pero lo deja para los
+lectores de pantalla. **No toca** el título de cada página.
+
+**Probado** el 29-11-2026 con la 4.0.6: con la regla en el HEAD, el título del
+proyecto queda oculto en la vista previa con los once estilos del programa (Base,
+Cedec, Educablue, eTwinning, Flux, Intef, Kids, Neo, Nova, Universal y Zen) y el de
+la página sigue a la vista; sin la regla se ve en todos. Exportando como sitio web
+la regla llega; como SCORM 1.2, no llega desde el HEAD ni desde el pie, y sí
+funciona puesta al final del `style.css` del estilo (comprobado en Chromium y en
+Firefox). No se ha probado en página única ni en ePub con la 4.0.6, ni el
+recorrido por EdEX.
+
+---
+
+## Cambiar el color de fondo de unas pestañas (efecto Pestañas)
+
+Ni el efecto Pestañas ni el editor tienen una opción para el color del fondo: lo
+pone el estilo. El editor tampoco conserva una etiqueta `<style>` dentro del
+iDevice. Se hace con un poco de código en el mismo iDevice de texto que lleva las
+pestañas: con el botón **Editar el código fuente (editor avanzado)**, se pega al
+final, después de las pestañas:
+
+```html
+<script>
+(function pintar(n) {
+  var p = $(".exe-tabs").eq(0).find(".fx-tab-content");
+  if (p.length) p.css("background-color", "#fff3cd");
+  else if (n < 50) setTimeout(function () { pintar(n + 1); }, 100);
+})(0);
+</script>
+```
+
+- `#fff3cd` es el color (un amarillo claro): se cambia por el que se quiera.
+- `.eq(0)` es el primer bloque de pestañas de la página; para el segundo, `.eq(1)`.
+- Espera a que el programa monte las pestañas y entonces pinta el fondo de todos
+  sus paneles.
+
+Al ir dentro del iDevice, funciona en todas las exportaciones, también en SCORM.
+
+**Probado** el 29-11-2026 con la 4.0.6: el fondo cambia en la vista previa con los
+once estilos del programa, y exportando como sitio web y como SCORM 1.2, en
+Chromium y en Firefox. No se ha probado cambiar el color de las propias pestañas
+(los botones de arriba), ni en página única ni en ePub.
+
+---
+
+## Dejar abierto un apartado de un acordeón al cargar la página
+
+El efecto Acordeón muestra siempre todos los apartados cerrados, y la 4.0.6 no tiene
+una opción para que uno salga abierto. Se hace con un poco de código en el mismo
+iDevice de texto que lleva el acordeón: con el botón **Editar el código fuente
+(editor avanzado)**, se pega al final, después del acordeón:
+
+```html
+<script>
+(function abrir(n) {
+  var t = $(".exe-accordion").eq(0).find(".fx-accordion-title-1");
+  if (t.length) { if (!t.hasClass("active")) t.trigger("click"); }
+  else if (n < 50) setTimeout(function () { abrir(n + 1); }, 100);
+})(0);
+</script>
+```
+
+- `fx-accordion-title-1` es el apartado que se abre, contando desde 0: el primero es
+  `fx-accordion-title-0`, el segundo `fx-accordion-title-1`, y así.
+- `.eq(0)` es el primer acordeón de la página; para el segundo, `.eq(1)`.
+- No vale marcar el título del apartado con una clase propia: el editor la quita al
+  guardar. El número sí se conserva.
+
+Al ir dentro del iDevice, funciona en todas las exportaciones, también en SCORM. El
+apartado se abre igual que si se pulsara: se puede cerrar y abrir los demás.
+
+**Probado** el 29-11-2026 con la 4.0.6: el segundo apartado sale abierto y los demás
+cerrados en la vista previa con los once estilos del programa, y exportando como
+sitio web y como SCORM 1.2, en Chromium y en Firefox. No se ha probado en página
+única ni en ePub.
