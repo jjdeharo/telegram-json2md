@@ -297,7 +297,8 @@ def main() -> int:
         detalle += f"\n• …y {len(validas) - 12} más"
     informar(f"📄 Ha aparecido documentación nueva en el repositorio de eXeLearning "
              f"y la he clasificado sola:\n\n{detalle}\n\n"
-             f"{nuevas} al cuaderno. El porqué de cada una, en docs/decisiones-automaticas.md")
+             f"{nuevas} al cuaderno. El porqué de cada una, en docs/decisiones-automaticas.md",
+             tipo="revisar")
     return 0
 
 

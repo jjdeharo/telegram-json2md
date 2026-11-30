@@ -94,7 +94,7 @@ def main() -> int:
     ahora = instalada()
     if ahora != alli:
         informar(f"⚠️ No he podido actualizar el CLI de NotebookLM a la {alli}; "
-                 f"sigue la {aqui} y todo funciona igual. Merece un vistazo.")
+                 f"sigue la {aqui} y todo funciona igual. Merece un vistazo.", tipo="revisar")
         return 1
 
     # El skill viene dentro del propio paquete: si no se reinstala, la
@@ -106,7 +106,7 @@ def main() -> int:
         print(f"actualizado a {alli} y comprobado")
         informar(f"🔄 He actualizado el CLI de NotebookLM: {aqui} → {alli}.\n\n"
                  f"Comprobado después: el archivado y los tres cuadernos siguen "
-                 f"funcionando. No hay nada que hacer.")
+                 f"funcionando. No hay nada que hacer.", tipo="hecho")
         return 0
 
     # La versión nueva rompe algo: se vuelve atrás sin pensarlo. Perder una
@@ -121,12 +121,12 @@ def main() -> int:
         informar(f"↩️ La versión {alli} del CLI de NotebookLM rompía el archivo "
                  f"({queja}), así que he vuelto a la {aqui} y todo funciona otra vez.\n\n"
                  f"No hace falta que hagas nada; me quedo en la {aqui} hasta que "
-                 f"salga una que funcione.")
+                 f"salga una que funcione.", tipo="resuelto")
         return 1
 
     # Ni con la vuelta atrás: esto ya no es cosa de versiones.
     informar(f"⚠️ La versión {alli} rompía el archivo y volver a la {aqui} tampoco "
-             f"lo ha arreglado ({queja}). Voy a intentar diagnosticarlo.")
+             f"lo ha arreglado ({queja}). Voy a intentar diagnosticarlo.", tipo="fallo")
     subprocess.run([sys.executable, str(BASE / "scripts" / "reparar.py"),
                     "--motivo", f"actualizar el CLI a {alli} rompió el archivo y la "
                                 f"vuelta a la {aqui} no lo arregló: {queja}"], timeout=3600)

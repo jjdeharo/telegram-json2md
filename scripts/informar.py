@@ -19,10 +19,15 @@ guardados»: no notifica, pero no se pierde. Para rehacerlo:
 
     python3 ~/.claude/scripts/crear-bot-claude.py
 
+Cada aviso lleva su tipo resaltado en la primera línea, con la misma cabecera
+que `avisar-juanjo` (30-11-2026: «estoy recibiendo demasiados y se me mezclan
+los mensajes si todo va con el mismo formato»): fallo, resuelto, decide,
+revisar, hecho, recordatorio o info (sin rótulo).
+
 Uso:
 
-    python3 scripts/informar.py "texto del aviso"
-    echo "texto" | python3 scripts/informar.py
+    python3 scripts/informar.py [--tipo TIPO] "texto del aviso"
+    echo "texto" | python3 scripts/informar.py --tipo fallo
 """
 
 from __future__ import annotations
@@ -47,6 +52,26 @@ SESION = BASE / "sesion" / "telegram"
 BITACORA = BASE / "registro" / "avisos.log"
 BOT_GLOBAL = Path.home() / ".config" / "avisar-juanjo" / "config.json"
 BOT_ANTIGUO = Path.home() / ".claude" / "telegram-claude-ia.json"
+
+# Los mismos rótulos que avisar-juanjo, para que todo lo que llega por el bot se
+# lea igual: el origen y el tipo arriba; quién escribe y la hora debajo.
+TIPOS = {
+    "fallo": ("🔴", "FALLO"),
+    "resuelto": ("🟢", "RESUELTO"),
+    "decide": ("🟠", "DECIDE"),
+    "revisar": ("👀", "PARA VER"),
+    "hecho": ("✅", "HECHO"),
+    "recordatorio": ("🔔", "RECORDATORIO"),
+    "info": ("", ""),
+}
+# En el Markdown de la API de bots el guion bajo abre una cursiva: va escapado.
+ORIGEN = "🗂️ #memoria\\_telegram"
+
+
+def cabecera(tipo: str, hora: str) -> str:
+    icono, rotulo = TIPOS.get(tipo, ("", ""))
+    linea1 = ORIGEN + (f" · {icono} *{rotulo}*" if rotulo else "")
+    return f"{linea1}\n_⚙️ Memoria de Telegram · {hora}_"
 
 
 def _bot() -> dict:
@@ -96,11 +121,11 @@ async def _enviar(texto: str) -> None:
         await cliente.disconnect()
 
 
-def informar(texto: str) -> bool:
+def informar(texto: str, tipo: str = "info") -> bool:
     """Envía el aviso y lo anota. Nunca revienta: un aviso no vale una pasada."""
-    marca = f"{datetime.now():%Y-%m-%d %H:%M}"
-    # Negrita en el formato que entienden tanto Telethon como la API de bots.
-    mensaje = f"🗂️ *Memoria de Telegram* · {marca}\n\n{texto}"
+    ahora = datetime.now()
+    marca = f"{ahora:%Y-%m-%d %H:%M}"
+    mensaje = f"{cabecera(tipo, f'{ahora:%H:%M}')}\n\n{texto}"
 
     BITACORA.parent.mkdir(parents=True, exist_ok=True)
     with open(BITACORA, "a", encoding="utf-8") as f:
@@ -113,7 +138,7 @@ def informar(texto: str) -> bool:
         else:
             # Sin bot no hay notificación —Telegram no avisa de lo que uno se
             # escribe a sí mismo—, pero el aviso no se pierde.
-            asyncio.run(_enviar(mensaje))
+            asyncio.run(_enviar(mensaje.replace("\\_", "_", 1)))
         return True
     except Exception as error:  # noqa: BLE001
         with open(BITACORA, "a", encoding="utf-8") as f:
@@ -122,9 +147,16 @@ def informar(texto: str) -> bool:
 
 
 if __name__ == "__main__":
-    texto = " ".join(sys.argv[1:]) if len(sys.argv) > 1 else sys.stdin.read()
+    argumentos = sys.argv[1:]
+    tipo = "info"
+    if argumentos[:1] == ["--tipo"] and len(argumentos) > 1:
+        tipo, argumentos = argumentos[1], argumentos[2:]
+        if tipo not in TIPOS:
+            print(f"tipo desconocido: {tipo} ({', '.join(TIPOS)})", file=sys.stderr)
+            raise SystemExit(2)
+    texto = " ".join(argumentos) if argumentos else sys.stdin.read()
     texto = texto.strip()
     if not texto:
         print("nada que informar", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(0 if informar(texto) else 1)
+    raise SystemExit(0 if informar(texto, tipo) else 1)

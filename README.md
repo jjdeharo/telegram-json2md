@@ -77,7 +77,7 @@ scripts/
   decidir-exelearning.py clasifica sola esa documentación nueva y deja constancia
   actualizar-cli.py     actualiza el CLI de NotebookLM y comprueba que todo sigue
   reparar.py            diagnostica y arregla la pasada cuando falla
-  informar.py           avisa por Telegram, desde el bot «Claude IA»
+  informar.py           avisa por Telegram, desde el bot «Agentes IA», con su tipo (ADR 0004)
   avisar.sh             avisos en pantalla
   diario.sh             la pasada diaria, tal como la lanza cron
   instalar.sh           instala o retira el disparo en el crontab

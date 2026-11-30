@@ -307,7 +307,7 @@ def main() -> int:
                        f"volver a ejecutar nada.\n\n"
                        f"Lo que dijo haber hecho:\n{informe[:800]}")
             anotar(args.motivo, informe, False)
-            informar(f"⛔️ Reparación bloqueada\n\n{informe}")
+            informar(f"⛔️ Reparación bloqueada\n\n{informe}", tipo="fallo")
             return 1
 
         # Lo que diga la IA es su versión; la comprobación manda.
@@ -318,7 +318,7 @@ def main() -> int:
 
     cabecera = ("✅ Se rompió algo y ya está arreglado" if arreglado
                 else "⚠️ Se rompió algo y NO he podido arreglarlo")
-    informar(f"{cabecera}\n\n{informe}")
+    informar(f"{cabecera}\n\n{informe}", tipo="resuelto" if arreglado else "fallo")
     return 0 if arreglado else 1
 
 

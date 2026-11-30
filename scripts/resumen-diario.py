@@ -151,7 +151,8 @@ def main() -> int:
     resumen, problema = resumir(ruta.read_text(encoding="utf-8", errors="replace"))
     cabecera = "Pasada diaria" + (" · con incidencias" if problema else "")
     print(resumen)
-    informar(f"{'⚠️' if problema else '✅'} *{cabecera}*\n\n{resumen}")
+    informar(f"{'⚠️' if problema else '✅'} *{cabecera}*\n\n{resumen}",
+             tipo="fallo" if problema else "info")
     return 0
 
 
