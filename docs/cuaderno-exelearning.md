@@ -104,6 +104,19 @@ De estos repositorios **no se busca documentación nueva**: serían decenas de
 archivos y casi todos de desarrollo. Solo se comprueba que lo elegido siga
 existiendo.
 
+Dos documentos no se copian, sino que se **generan del código de la versión
+publicada** (la etiqueta, no `main`), porque lo que dicen no está escrito en
+ninguna documentación:
+
+- `exelearning-iconos-de-los-estilos.md`: los iconos de cada estilo oficial
+  (14-11-2026, a raíz de una pregunta sobre los de Neo).
+- `exelearning-estilos-oficiales-por-dentro.md`: archivos, letra, lo que añade el
+  `style.js` y las reglas del menú en `style.css` de cada estilo oficial
+  (02-12-2026). Sin él, Karla negó que existiera `#sidebar-nav`, la capa con la
+  que varios estilos fijan el menú, ante un menú que no respondía en el
+  ordenador. Las recetas «El menú se ve pero no responde en el ordenador» y
+  «Cambiar los colores del menú lateral» se apoyan en él.
+
 Antes de cada pasada se hace `git pull` de todos, pero **solo si no tienen
 trabajo sin guardar**: varios son de Juanjo y puede estar editándolos.
 

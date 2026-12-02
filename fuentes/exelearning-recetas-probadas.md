@@ -8,7 +8,7 @@ funciona y en cuáles no, y lo que no se ha podido probar se dice como tal.
 Este documento es una síntesis propia. **Cada afirmación indica de dónde sale**:
 el manual, el código del programa, un mensaje del grupo o la prueba hecha.
 
-Última revisión: 29 de noviembre de 2026.
+Última revisión: 2 de diciembre de 2026.
 
 ---
 
@@ -576,3 +576,85 @@ Docs), que da el recuento. No es un recuento sobre la marcha.
 
 **Comprobado** el 29-11-2026: el complemento `wordcount` no está entre los del editor
 de la 4.0.6 ni en la versión en desarrollo (`main`, 23-11-2026).
+
+---
+
+## El menú se ve pero no responde en el ordenador (estilo propio)
+
+**Síntoma:** en un contenido exportado como sitio web, o en la vista previa, los
+enlaces del menú de páginas se ven pero no hacen nada al pulsarlos en el ordenador,
+y en el móvil sí funcionan. Pasa con estilos propios, no con los once oficiales tal
+como vienen.
+
+**Causa:** en pantalla ancha, los estilos oficiales dejan el menú (`#siteNav`) fijo
+a un lado. Los estilos Base, Neo, Nova y Zen lo meten para eso en una capa
+`#sidebar-nav`, que crea el `style.js` del estilo, así que no está en el HTML
+exportado, pero sí existe en la página. Si el estilo propio coloca encima otra
+parte de la página (lo más corriente: el contenido, `main.page`, con
+`position: relative`), esa parte se queda los clics aunque el menú se vea. En el
+móvil el menú va encima del contenido, no al lado, y por eso allí funciona.
+
+**Cómo comprobarlo:** botón derecho sobre un enlace del menú → **Inspeccionar**. Si
+el inspector no marca el enlace sino otra cosa (por ejemplo `<main class="page">`),
+hay algo encima.
+
+**Arreglo:** subir el menú por encima de lo demás. Al final del `style.css` del
+estilo:
+
+```css
+#sidebar-nav, #siteNav { z-index: 20; }
+```
+
+No hay que añadir `position: relative` a `#siteNav` ni volver a declarar
+`#sidebar-nav.fixed { position: fixed; }`, como propone a veces otra IA. Lo primero
+quita el menú fijo en el ordenador a Cedec, EducaBlue, eTwinning, Flux, Intef, Kids
+y Universal, que lo fijan con el propio `#siteNav` (en EducaBlue desaparece el
+contenido de la página). Lo segundo anula la regla que en el móvil devuelve el menú a
+su sitio, y en Base queda encima del texto.
+
+## Cambiar los colores del menú lateral
+
+Al final del `style.css` del estilo, con los colores que se quieran:
+
+```css
+#siteNav { background: #ffe9a8 !important; }
+#siteNav a { color: #7a1f00 !important; background: transparent !important; }
+#siteNav a.active { color: #fff !important; background: #7a1f00 !important; }
+```
+
+- La primera línea es el fondo del menú; la segunda, el texto de los enlaces; la
+  tercera, la página en la que se está.
+- El `!important` hace falta: varios estilos (Flux, Neo, Zen) dan a las subpáginas
+  y a las páginas con hijas un color propio, con reglas más concretas.
+- `background: transparent` quita el fondo que algunos estilos ponen a cada enlace
+  (en Flux, un azul oscuro en las páginas con hijas), que con otros colores deja el
+  texto ilegible.
+- En Flux, el rótulo «Menú» y las flechas de las subpáginas son blancos: con un
+  fondo claro dejan de verse, así que ahí conviene un fondo oscuro.
+
+**Dónde se pone, en las dos recetas:** en un estilo propio, al final de su
+`style.css`, que viaja con el contenido en todas las exportaciones. Para editarlo sin
+instalar nada está el Editor de estilos para eXeLearning (EdEX),
+https://exe-style-editor.github.io/, en su pestaña de archivos. Con un estilo
+oficial sin tocar, se puede probar en **Propiedades del proyecto → Código
+personalizado → HEAD**, entre `<style>` y `</style>`, que solo llega a la
+exportación como sitio web (ver «Ocultar el título del proyecto»).
+
+**Probado** el 02-12-2026 con la 4.0.6, exportando como sitio web un proyecto de
+varias páginas con cada uno de los once estilos del programa, en Chromium y en
+Firefox, a tamaño de ordenador (1280 px) y de móvil (390 px):
+
+- Con `main.page { position: relative; }` añadido al estilo, el menú deja de
+  responder en el ordenador con nueve de los once (todos menos EducaBlue y Flux), y
+  en el móvil sigue funcionando: el síntoma de la pregunta. Con la regla del
+  `z-index`, los enlaces vuelven a llevar a su página en los once, el botón de
+  abrir y cerrar el menú sigue respondiendo, y la página queda igual que con el
+  estilo original en el ordenador y que sin la regla en el móvil.
+- Con la otra propuesta (`position: relative` en `#siteNav` y `#sidebar-nav` y
+  `position: fixed` en `#sidebar-nav.fixed`), el menú responde, pero cambia la
+  página en los estilos y tamaños que se dicen arriba.
+- Con las tres reglas de color, el fondo y los seis enlaces del menú cambian en los
+  once estilos, en ordenador y en móvil.
+
+No se ha probado con el modo oscuro de los estilos que lo tienen, ni desde el HEAD,
+ni en SCORM, página única o ePub.

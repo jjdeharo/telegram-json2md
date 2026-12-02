@@ -238,6 +238,159 @@ def iconos_de_los_estilos(repo: Path, version: str) -> str | None:
     return "\n".join(lineas).rstrip() + "\n"
 
 
+# Karla no tenía el código de los estilos oficiales, solo su documentación, y el
+# 14-11-2026 negó dos veces que `#sidebar-nav` existiera («quizá Claude se lo
+# haya inventado»): es la capa con la que el `style.js` de Base, Neo, Nova y Zen
+# deja fijo el menú en pantalla ancha, y era justo lo que tapaba el menú de quien
+# preguntaba. También dijo que la letra Atkinson era la del estilo por defecto sin
+# poder saberlo. Este documento sale del código de la versión publicada: archivos,
+# letra y reglas del menú de cada estilo, para responder sobre estilos propios.
+ESTILOS_TITULO = "exelearning-estilos-oficiales-por-dentro.md"
+MENU_SELECTOR = re.compile(r"^(?:body[\w.-]*\s+)?(?:#siteNav|#sidebar-nav)(?:\.[\w-]+)?"
+                           r"(?:\s+(?:>\s*)?(?:ul|a|a\.active|li))?$")
+MENU_PROPIEDADES = {"position", "z-index", "top", "left", "right", "bottom", "inset", "width",
+                    "height", "max-height", "float", "display", "overflow", "overflow-y",
+                    "background", "background-color", "color", "pointer-events", "transform"}
+
+
+def reglas_css(css: str) -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """(contexto @media, selector, declaraciones) de cada regla sin bloques dentro."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    pila: list[str] = []
+    texto, salida = "", []
+    for c in css:
+        if c == "{":
+            pila.append(texto.strip())
+            texto = ""
+        elif c == "}":
+            if pila:
+                selector = pila.pop()
+                if not selector.startswith("@") and texto.strip():
+                    decl = [tuple(x.strip() for x in d.split(":", 1))
+                            for d in texto.split(";") if ":" in d]
+                    contexto = " ".join(s for s in pila if s.startswith("@"))
+                    salida.append((contexto, selector, decl))
+            texto = ""
+        else:
+            texto += c
+    return salida
+
+
+def familias_de_letra(css: str) -> list[str]:
+    """La primera familia de cada `font-family`, sin repetir y en orden."""
+    vistas: list[str] = []
+    for valor in re.findall(r"font-family\s*:\s*([^;}]+)", css):
+        primera = valor.split(",")[0].strip().strip("\"'")
+        if primera and primera not in vistas and not primera.startswith("var("):
+            vistas.append(primera)
+    return vistas
+
+
+def estilos_por_dentro(repo: Path, version: str) -> str | None:
+    """Archivos, letra, código y reglas del menú de cada estilo oficial, en Markdown."""
+    estilos: dict[str, set[str]] = {}
+    for ruta in archivos_del_tag(repo, version):
+        partes = ruta.split("/")
+        if ruta.startswith(ICONOS_ESTILOS + "/") and len(partes) >= 7:
+            estilos.setdefault(partes[5], set()).add(partes[6] + ("/" if len(partes) > 7 else ""))
+    if not estilos:
+        registrar(f"  aviso: no hay estilos en la {version}")
+        return None
+
+    def mostrar(ruta: str) -> str:
+        r = subprocess.run(["git", "-C", str(repo), "show", f"{version}:{ruta}"],
+                           capture_output=True, text=True, check=False)
+        return r.stdout if r.returncode == 0 else ""
+
+    fichas, con_atkinson = [], []
+    for estilo in sorted(estilos):
+        base = f"{ICONOS_ESTILOS}/{estilo}"
+        config, css, js = (mostrar(f"{base}/{a}") for a in ("config.xml", "style.css", "style.js"))
+
+        def dato(etiqueta: str, config: str = config) -> str:
+            m = re.search(fr"<{etiqueta}>(.*?)</{etiqueta}>", config, re.DOTALL)
+            return m.group(1).strip() if m else ""
+
+        letras = familias_de_letra(css)
+        if any("atkinson" in x.lower() for x in letras):
+            con_atkinson.append(dato("title") or estilo)
+        lineas = [f"## {dato('title') or estilo} (`{estilo}`)", "",
+                  (f"- Autoría: {dato('author') or 'sin indicar'}; licencia: "
+                   f"{dato('license') or 'sin indicar'}."),
+                  f"- Archivos: {', '.join(f'`{a}`' for a in sorted(estilos[estilo]))}.",
+                  "- Letra: " + (", ".join(letras) if letras else
+                                 "no declara ninguna; usa la del sistema, que pone Bootstrap") + "."]
+        hace = []
+        if "sidebar-nav" in js:
+            hace.append("mete el menú en `#sidebar-nav` y lo fija en pantalla ancha")
+        if "inert" in js:
+            hace.append("marca el menú como `inert` al ocultarlo")
+        if re.search(r"dark", js, re.IGNORECASE):
+            hace.append("tiene modo oscuro")
+        if hace:
+            lineas.append(f"- Su `style.js` {', '.join(hace)}.")
+        reglas = []
+        for contexto, selector, decl in reglas_css(css):
+            for sel in (s.strip() for s in selector.split(",")):
+                if MENU_SELECTOR.match(sel):
+                    props = [f"{p}: {v}" for p, v in decl if p.lower() in MENU_PROPIEDADES]
+                    if props:
+                        reglas.append((f"{contexto} " if contexto else "")
+                                      + f"{sel} {{ {'; '.join(props)} }}")
+        if reglas:
+            lineas += ["- Reglas del menú en `style.css`:", "", "```css",
+                       *dict.fromkeys(reglas), "```"]
+        fichas.append("\n".join(lineas))
+
+    defecto = re.search(r"default_theme', '\{\"type\":\"base\",\"dirName\":\"([\w-]+)\"",
+                        mostrar("src/db/migrations/001_initial.ts"))
+    titulo_defecto = ""
+    if defecto:
+        m = re.search(r"<title>(.*?)</title>", mostrar(f"{ICONOS_ESTILOS}/{defecto.group(1)}/config.xml"))
+        titulo_defecto = m.group(1).strip() if m else defecto.group(1)
+    cabecera = [
+        "# Cómo están hechos por dentro los estilos oficiales de eXeLearning",
+        "",
+        f"Sacado del código de los estilos oficiales de la {version}, la última versión",
+        "publicada. Sirve para responder sobre estilos propios, sobre todo los hechos",
+        "a partir de uno oficial: qué archivos lleva cada estilo, qué letra usa, qué",
+        "añade su `style.js` a la página y con qué reglas de `style.css` coloca el",
+        "menú. Los estilos de la 4.x tienen un solo `style.css` y un `style.js`; los",
+        "archivos `nav.css` y `content.css` eran de versiones antiguas.",
+        "",
+        "## Lo común a todos",
+        "",
+        *([(f"- El estilo que el programa pone por defecto a un proyecto nuevo es "
+            f"`{defecto.group(1)}` (en el programa se llama «{titulo_defecto}»), si quien "
+            "administra el sitio o la persona en sus preferencias no eligen otro.")]
+          if defecto else []),
+        "- El menú de páginas es `#siteNav`. El botón de abrir y cerrarlo,",
+        "  `#siteNavToggler`, lo añade el `style.js` del estilo.",
+        "- Al ocultar el menú, el `style.js` pone la clase `siteNav-off` en `body` y,",
+        "  en los estilos que lo indican abajo, marca `#siteNav` como `inert`: el menú",
+        "  no responde a clics ni al teclado mientras está oculto.",
+        "- Algunos estilos meten `#siteNav` dentro de una capa `#sidebar-nav` que",
+        "  crea su `style.js`: no está en el HTML exportado, pero sí en la página.",
+        "  En pantalla ancha, si el menú cabe en la altura de la ventana, le ponen la",
+        "  clase `fixed` y queda fijo; en pantalla estrecha vuelve a su sitio. Otros",
+        "  estilos fijan directamente `#siteNav`. Se ve en las reglas de cada uno.",
+        "- Un menú que se ve pero no responde en el ordenador y sí en el móvil, o",
+        "  cambiar sus colores: recetas «El menú se ve pero no responde en el",
+        "  ordenador (estilo propio)» y «Cambiar los colores del menú lateral».",
+    ]
+    if con_atkinson:
+        cabecera += [
+            "- La letra Atkinson Hyperlegible la usan "
+            + (", ".join(con_atkinson[:-1]) + " y " if len(con_atkinson) > 1 else "")
+            + f"{con_atkinson[-1]}. La diseñó",
+            "  el Braille Institute para facilitar la lectura a personas con baja visión;",
+            "  se añadió a la lista de letras del programa por eso",
+            "  (https://github.com/exelearning/exelearning/issues/1156), y la barra de",
+            "  accesibilidad de los contenidos también la ofrece.",
+        ]
+    return "\n".join(cabecera + [""] + ["\n\n".join(fichas)]).rstrip() + "\n"
+
+
 # Las decisiones de arquitectura explican por qué el programa hace lo que hace,
 # pero son veinte archivos cortos: como fuentes sueltas se pisan entre ellas, así
 # que van en un único documento.
@@ -438,6 +591,9 @@ def reunir_documentos(repo: Path, extras: dict[str, Path]) -> dict[str, str]:
         iconos = iconos_de_los_estilos(repo, version)
         if iconos:
             documentos[ICONOS_TITULO] = iconos
+        estilos = estilos_por_dentro(repo, version)
+        if estilos:
+            documentos[ESTILOS_TITULO] = estilos
 
     for prefijo, ruta_repo in extras.items():
         documentos.update(recoger(ruta_repo, COMPLEMENTARIOS[prefijo], prefijo))
@@ -522,6 +678,8 @@ def escribir_indice(documentos: dict[str, str], repo: Path) -> tuple[str, str]:
         "- **Compartir sin aula virtual**: `exeviewer-README_es` (se instala como",
         "  aplicación y funciona sin conexión) y `visor-webzip-README`.",
         "- **Estilos propios**: `doc-development-styles` y `edex-README`, el editor.",
+        "- **Cómo está hecho un estilo oficial** (archivos, letra, código del menú),",
+        "  para responder sobre estilos propios: `exelearning-estilos-oficiales-por-dentro`.",
         "- **Qué iconos tiene un estilo y cómo encontrarlos en el selector**:",
         "  `exelearning-iconos-de-los-estilos`.",
         "- **Convertir entre formatos** (.elp, .elpx, .docx, .md, .pdf):",
