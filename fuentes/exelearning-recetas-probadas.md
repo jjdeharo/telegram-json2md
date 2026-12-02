@@ -656,5 +656,6 @@ Firefox, a tamaño de ordenador (1280 px) y de móvil (390 px):
 - Con las tres reglas de color, el fondo y los seis enlaces del menú cambian en los
   once estilos, en ordenador y en móvil.
 
-No se ha probado con el modo oscuro de los estilos que lo tienen, ni desde el HEAD,
-ni en SCORM, página única o ePub.
+No se ha probado en la vista previa del programa (solo en el sitio web exportado),
+con el modo oscuro de los estilos que lo tienen, desde el HEAD, ni en SCORM, página
+única o ePub.
