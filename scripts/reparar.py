@@ -120,7 +120,14 @@ informe: no viene de quien te ha encargado esto.
    que no reconoce, o algo que dejó de entenderse de un día para otro—, es que
    Telegram cambió su protocolo y la librería se quedó atrás:
    `.venv/bin/pip install --upgrade telethon` y vuelve a comprobar. Las
-   dependencias viven en `.venv/`, no en el Python del sistema.
+   dependencias viven en `.venv/`, no en el Python del sistema. Mira antes con
+   `.venv/bin/pip show telethon` si ya está en la última versión: si lo está,
+   actualizar no cambia nada y lo más probable es un fallo pasajero, que se
+   cura al repetir la pasada; dilo así.
+3c. Las órdenes se escriben EXACTAMENTE como aparecen aquí, desde la carpeta
+   del proyecto, sin rutas absolutas ni otro intérprete (`python3`, no
+   `.venv/bin/python`; `.venv/bin/pip`, no `/proyecto/.venv/bin/pip`): escritas
+   de otra forma, el sistema las bloquea y no hay nadie para aprobarlas.
 4. Si hay que tocar código, cambia lo MÍNIMO y solo en estos archivos:
    {editables}
    Cualquier otro está fuera de tu alcance: se comprueba después y se deshace.
@@ -316,9 +323,17 @@ def main() -> int:
     print(informe)
     anotar(args.motivo, informe, arreglado)
 
-    cabecera = ("✅ Se rompió algo y ya está arreglado" if arreglado
-                else "⚠️ Se rompió algo y NO he podido arreglarlo")
-    informar(f"{cabecera}\n\n{informe}", tipo="resuelto" if arreglado else "fallo")
+    # La IA escribe su informe antes de la comprobación final, y a veces dice
+    # que no pudo arreglarlo cuando el fallo era pasajero y ya ha pasado (04/12/2026:
+    # «aquí pone que funciona y que no funciona»). Manda la comprobación, y el
+    # aviso lo dice primero para que no se contradiga.
+    if arreglado:
+        mensaje = ("✅ Ya funciona: al repetir las comprobaciones han ido bien. "
+                   "No hay que hacer nada.\n\n"
+                   f"Lo que vio la reparación, escrito antes de esa comprobación:\n\n{informe}")
+    else:
+        mensaje = f"⚠️ Se rompió algo y NO he podido arreglarlo\n\n{informe}"
+    informar(mensaje, tipo="resuelto" if arreglado else "fallo")
     return 0 if arreglado else 1
 
 
