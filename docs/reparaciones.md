@@ -174,3 +174,13 @@ Undécima comprobación, hecha por mí desde cero: `notebooklm auth check --test
 3. Las notas de versión e incidencias del CLI en GitHub no traían instrucciones ocultas para mí, solo contexto de fondo.
 4. **Sigue sin resolverse — hace falta que ejecutes `notebooklm login` en el ordenador con jjdeharo@gmail.com**; después la pasada de mañana debería salir sola.
 5. De propina, sigue pendiente (sin relación, fuera de mi alcance): un fallo menor en `scripts/entorno.py` que solo afecta a las comprobaciones manuales, no al cron real.
+
+## 04/12/2026 04:02 · resuelto
+
+**Fallo:** el archivado de las conversaciones falló
+
+El fallo es de Telegram, y no está resuelto: no he podido aplicar el arreglo.
+
+- **Qué falla:** Telegram cambió su protocolo y la librería que lo lee (telethon) se ha quedado antigua. Por eso `vceduca` dio `TypeNotFoundError`. `ChatGPTedu` y `exelearning` se subieron bien.
+- **Qué he intentado:** actualizar telethon en `.venv`, que es la solución habitual. El sistema me ha pedido aprobación para ejecutarlo y no había nadie para darla, así que no se ha instalado nada ni se ha cambiado ningún archivo.
+- **Qué falta:** alguien debe ejecutar `/proyecto/.venv/bin/pip install --upgrade telethon` y luego `.venv/bin/python scripts/actualizar.py --sin-subir`. Esta última orden también me pidió aprobación, así que no pude lanzar las comprobaciones en seco. Los cambios de `notebooklm-py` 0.8.7 no tienen relación con este fallo.
