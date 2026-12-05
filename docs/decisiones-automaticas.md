@@ -43,3 +43,12 @@ por qué. Si esta lista está vacía, es que nunca ha hecho falta actuar.
   Describe los requisitos, la instalación y el uso del plugin de WordPress, incluidas la edición y la publicación de recursos.
 - `doc/plugins/wordpress.md` → al cuaderno  
   Versión en inglés de la guía de instalación y uso del plugin de WordPress.
+
+## 05/12/2026
+
+- `doc/development/user-manual.md` → descartado  
+  Explica cómo los mantenedores editan, compilan y publican el manual dentro del repositorio; es un flujo de colaboración, no describe el comportamiento del programa.
+- `doc/manual/index.es.md` → al cuaderno  
+  Presenta el manual de usuario de eXeLearning, cómo obtener el de cada versión y su formato .elpx, información útil para quien usa el programa.
+- `doc/manual/index.md` → al cuaderno  
+  Versión en inglés de la página del manual de usuario: describe qué cubre, cómo descargar cada versión y los archivos .elpx y html.zip que verá el usuario.
