@@ -1,9 +1,15 @@
 ---
 name: cuaderno-exelearning
-description: Mantiene la documentación técnica y el manual del cuaderno de NotebookLM de eXeLearning (Karla). Usar para comprobar lo que el automatismo decidió solo, cuando aparezca documentación nueva en el repositorio de eXeLearning, cuando salga un manual de usuario nuevo, o cuando se pida revisar, actualizar o decidir qué fuentes lleva ese cuaderno.
+description: Mantiene la documentación técnica y el manual que lee Karla bot (antes, el cuaderno de NotebookLM de eXeLearning, retirado el 15-12-2026). Usar para comprobar lo que el automatismo decidió solo, cuando aparezca documentación nueva en el repositorio de eXeLearning, cuando salga un manual de usuario nuevo, o cuando se pida revisar, actualizar o decidir qué fuentes lleva ese cuaderno.
 ---
 
 # El cuaderno de eXeLearning
+
+> **Desde el 15-12-2026 el cuaderno de NotebookLM está retirado** (ADR 0005): lo
+> sustituye Karla bot. Todo lo de esta skill sigue valiendo para decidir qué entra
+> en `material/exelearning/`, que es lo que lee Karla, pero ya no se sube a
+> NotebookLM: donde diga «el cuaderno», léase ese material. Las órdenes que
+> consultan las fuentes del cuaderno ya no aplican a este grupo.
 
 El cuaderno **Karla - Experta en eXeLearning** responde a usuarios de
 eXeLearning con criterio de programador: lleva el manual de usuario, la

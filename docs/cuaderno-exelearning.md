@@ -1,5 +1,10 @@
 # El cuaderno de eXeLearning
 
+> **Retirado el 15-12-2026** (ADR 0005). Lo sustituye Karla bot, que lee el mismo
+> material de `material/exelearning/` y las conversaciones del grupo. Lo que sigue
+> explica cómo se elige y se prepara ese material, que sigue al día; ya no se sube
+> a NotebookLM.
+
 El cuaderno **Karla - Experta en eXeLearning** responde a usuarios de
 eXeLearning, pero con criterio de programador: además del manual de usuario
 lleva la documentación técnica del proyecto, para poder explicar *por qué* el
