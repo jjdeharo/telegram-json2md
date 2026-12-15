@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Sincroniza la documentación de eXeLearning con su cuaderno de NotebookLM.
+"""Prepara la documentación de eXeLearning para Karla y, si el grupo tiene cuaderno de
+NotebookLM, la sincroniza con él. El cuaderno «Karla» se retiró el 15-12-2026 (ADR 0005):
+desde entonces solo se escribe `material/exelearning/`, que es lo que lee Karla bot.
 
 El cuaderno «Karla» responde a usuarios de eXeLearning, pero con criterio de
 programador: además del manual, lleva la documentación técnica del proyecto para
@@ -741,7 +743,7 @@ def repos_complementarios(config: dict) -> dict[str, Path]:
 
 def sincronizar(config: dict, estado: dict, subir: bool) -> int:
     grupo = next(g for g in config["grupos"] if g["prefijo"] == "exelearning")
-    cuaderno = grupo["notebook"]
+    cuaderno = grupo.get("notebook")
     repo = Path(config["repo_exelearning"]).expanduser()
 
     registrar("actualizando los repositorios…")
@@ -768,6 +770,12 @@ def sincronizar(config: dict, estado: dict, subir: bool) -> int:
 
     for titulo, contenido in documentos.items():
         (MATERIAL / titulo).write_text(contenido, encoding="utf-8")
+
+    # Sin cuaderno (retirado el 15-12-2026, ADR 0005), el material solo es para
+    # Karla bot, que lo lee de esta carpeta: escrito, no hay nada que subir.
+    if not cuaderno:
+        registrar(f"sin cuaderno: {len(documentos)} documentos preparados para Karla")
+        return 0
 
     propio = estado.setdefault("exelearning", {}).setdefault("fuentes", {})
     presentes = {f["title"]: f["id"] for f in notebook.fuentes(cuaderno)}
@@ -835,7 +843,8 @@ def main() -> int:
                        check=True, timeout=1800)
 
     try:
-        if args.subir:
+        grupo = next(g for g in config["grupos"] if g["prefijo"] == "exelearning")
+        if args.subir and grupo.get("notebook"):
             notebook.comprobar_acceso()
         hechos = sincronizar(config, estado, args.subir)
     except Exception as error:  # noqa: BLE001

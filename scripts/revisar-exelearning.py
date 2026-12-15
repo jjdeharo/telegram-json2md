@@ -125,7 +125,7 @@ def destino(url: str) -> tuple[str, str]:
     return partes.netloc, partes.path
 
 
-def revisar_material_externo(propio: dict, presentes: set[str]) -> tuple[list[str], bool]:
+def revisar_material_externo(propio: dict, presentes: set[str] | None) -> tuple[list[str], bool]:
     """Comprueba que el material de fuera sigue en pie, y si su original cambió.
 
     Devuelve las líneas del informe y si hay algo que decidir. No cambia nada:
@@ -136,7 +136,7 @@ def revisar_material_externo(propio: dict, presentes: set[str]) -> tuple[list[st
 
     for titulo, ficha in MATERIAL_EXTERNO.items():
         avisos = []
-        if titulo not in presentes:
+        if presentes is not None and titulo not in presentes:
             avisos.append("**ya no está en el cuaderno**")
             pendiente = True
         try:
@@ -177,7 +177,7 @@ def main() -> int:
     with open(BASE / "config.json", encoding="utf-8") as f:
         config = json.load(f)
     repo = Path(config["repo_exelearning"]).expanduser()
-    cuaderno = next(g for g in config["grupos"] if g["prefijo"] == "exelearning")["notebook"]
+    cuaderno = next(g for g in config["grupos"] if g["prefijo"] == "exelearning").get("notebook")
 
     subprocess.run(["git", "-C", str(repo), "pull", "--quiet"], check=False, timeout=300)
     version = subprocess.run(["git", "-C", str(repo), "describe", "--tags", "--abbrev=0"],
@@ -216,13 +216,15 @@ def main() -> int:
         if manual_cambiado.startswith("sí"):
             propio["manual_pendiente"] = True
 
-    fuentes = notebook.fuentes(cuaderno)
+    # Sin cuaderno (ADR 0005) no hay fuentes que contar: lo que cuenta es el material.
+    fuentes = notebook.fuentes(cuaderno) if cuaderno else None
 
     lineas = [
         f"# Revisión del cuaderno de eXeLearning — {date.today():%d/%m/%Y}",
         "",
         f"- Versión del repositorio: **{version or 'desconocida'}**",
-        f"- Fuentes en el cuaderno: **{len(fuentes)}** de 300 (plan Pro)",
+        (f"- Fuentes en el cuaderno: **{len(fuentes)}** de 300 (plan Pro)" if fuentes is not None
+         else "- Cuaderno: **retirado** (el material es solo para Karla bot)"),
         f"- Documentos sincronizados: **{len(incluidos)}**",
         f"- ¿Manual de usuario nuevo?: **{manual_cambiado}**",
         "",
@@ -266,7 +268,7 @@ def main() -> int:
         ]
 
     material, material_pendiente = revisar_material_externo(
-        propio, {f["title"] for f in fuentes})
+        propio, {f["title"] for f in fuentes} if fuentes is not None else None)
     lineas += material
 
     lineas += [

@@ -1,8 +1,9 @@
 # Guía para agentes
 
 Este repositorio archiva las conversaciones de tres grupos de Telegram y
-mantiene con ellas tres notebooks de NotebookLM. Todo el proceso está
-automatizado.
+mantiene con ellas los notebooks de NotebookLM de dos (el de eXeLearning se
+retiró el 15/12/2026 y su material es solo para Karla bot, ADR 0005). Todo el
+proceso está automatizado.
 
 **Si eres una IA que llega nueva, empieza por la skill
 [`skills/memoria-telegram/SKILL.md`](skills/memoria-telegram/SKILL.md)**: lleva

@@ -95,7 +95,10 @@ def resumir(registro: str) -> tuple[str, bool]:
                        registro)
     total = re.search(r"(\d+) documentos deben estar en el cuaderno", registro)
     cuantos = f" (de {total.group(1)} en total)" if total else ""
-    if sincro:
+    para_karla = re.search(r"sin cuaderno: (\d+) documentos preparados para Karla", registro)
+    if para_karla:
+        lineas.append(f"• *Documentación de eXeLearning*: {para_karla.group(1)} documentos preparados para Karla")
+    elif sincro:
         nuevas, cambiadas, retiradas = (int(x) for x in sincro.groups())
         # Se conserva qué le pasó a cada archivo: alta, cambio o baja.
         verbos = {"añadiendo": "nuevo", "actualizando": "actualizado",

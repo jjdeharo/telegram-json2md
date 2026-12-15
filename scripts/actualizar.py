@@ -155,6 +155,14 @@ async def procesar_grupo(cliente, grupo: dict, estado: dict, hasta: date,
             resumen["meses"].append({"mes": mes, "cambio": False})
             continue
 
+        # Un grupo sin cuaderno (el de eXeLearning desde el 15-12-2026, ADR 0005) se
+        # sigue archivando y generando, porque de ese Markdown bebe Karla, pero no
+        # se sube a ningún sitio.
+        if not grupo.get("notebook"):
+            registrar(f"  {mes}: Markdown actualizado (el grupo no tiene cuaderno)")
+            resumen["meses"].append({"mes": mes, "cambio": True, "subido": False})
+            continue
+
         if not subir:
             registrar(f"  {mes}: Markdown actualizado (sin subir, --sin-subir)")
             resumen["meses"].append({"mes": mes, "cambio": True, "subido": False})

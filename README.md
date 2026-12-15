@@ -3,7 +3,9 @@
 Archiva las conversaciones de tres supergrupos públicos de Telegram como
 Markdown mensual y mantiene ese Markdown como fuente de un notebook de
 NotebookLM por grupo, de modo que cada notebook es un agente que conoce lo que
-se ha hablado en su grupo.
+se ha hablado en su grupo. El de eXeLearning ya no tiene cuaderno: lo sustituyó
+Karla bot, que lee el mismo Markdown y la documentación preparada en
+`material/exelearning/` (ADR 0005).
 
 **Se actualiza solo, cada día**: exporta el día anterior, lo añade al archivo del
 mes en curso y refresca la fuente del notebook correspondiente. Corre en el NAS
