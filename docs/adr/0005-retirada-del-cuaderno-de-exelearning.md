@@ -25,11 +25,12 @@ tenía las mismas fuentes.
   informe dice que el cuaderno está retirado en vez de contar sus fuentes. El parte diario (`resumen-diario.py`)
   dice cuántos documentos se han preparado para Karla.
 - Los otros dos grupos (ChatGPT-IA-edu y Vibe Coding Educativo) siguen con su cuaderno.
-- El cuaderno en NotebookLM no se toca desde aquí: si se borra o se deja sin compartir lo decide Juanjo.
+- El cuaderno se borró el 16/12/2026, por decisión de Juanjo y con todo lo que tenía dentro. El atajo `ja.cat/karla`
+  lleva desde ese día a Karla bot.
 
 ## Consecuencias
 
 - Probado el 15/12/2026 con una copia del repositorio y de los datos, en el contenedor del NAS y sin el `notebook`
   del grupo: `exelearning.py` deja los mismos 87 documentos en `material/exelearning/` que la pasada anterior y no
   llama a NotebookLM; `revisar-exelearning.py` termina bien y su informe dice «Cuaderno: retirado».
-- Para volver a tener cuaderno basta con poner otra vez `notebook` en el grupo.
+- Para volver a tener cuaderno habría que crear uno nuevo y poner su identificador en `notebook` en el grupo.
