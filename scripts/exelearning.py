@@ -50,6 +50,7 @@ AVISAR = BASE / "scripts" / "avisar.sh"
 # Decisiones automáticas del 03/09/2026:
 # Decisiones automáticas del 20/10/2026:
 # Decisiones automáticas del 05/12/2026:
+# Decisiones automáticas del 19/12/2026:
 INCLUIR = [
     "doc/manual/index.md",  # Versión en inglés de la página del manual de usuario: describe qué cubre, cómo descargar cada versión y los archivos .elpx y html.zip que verá el usuario.
     "doc/manual/index.es.md",  # Presenta el manual de usuario de eXeLearning, cómo obtener el de cada versión y su formato .elpx, información útil para quien usa el programa.
@@ -100,6 +101,7 @@ INCLUIR = [
 # ausente de INCLUIR, para que la revisión periódica pueda distinguir entre «esto
 # se descartó en su día» y «esto es nuevo y hay que decidir qué hacer con ello».
 EXCLUIR = [
+    "CONTRIBUTING.md",  # Explica solo cómo colaborar en el repositorio (política de pull requests, issues y aprobaciones), sin describir ningún comportamiento del programa que un usuario pueda ver.
     "doc/development/user-manual.md",  # Explica cómo los mantenedores editan, compilan y publican el manual dentro del repositorio; es un flujo de colaboración, no describe el comportamiento del programa.
     "doc/development/c10k-benchmark.md",  # Versión en inglés del mismo informe interno de benchmark, orientado a quien desarrolla y prueba el servidor, no a diagnosticar problemas de uso.
     "doc/development/c10k-benchmark.es.md",  # Informe interno de investigación de rendimiento con metodología de laboratorio y herramientas de carga, no describe comportamientos que sufra un usuario.

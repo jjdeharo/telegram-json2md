@@ -52,3 +52,8 @@ por qué. Si esta lista está vacía, es que nunca ha hecho falta actuar.
   Presenta el manual de usuario de eXeLearning, cómo obtener el de cada versión y su formato .elpx, información útil para quien usa el programa.
 - `doc/manual/index.md` → al cuaderno  
   Versión en inglés de la página del manual de usuario: describe qué cubre, cómo descargar cada versión y los archivos .elpx y html.zip que verá el usuario.
+
+## 19/12/2026
+
+- `CONTRIBUTING.md` → descartado  
+  Explica solo cómo colaborar en el repositorio (política de pull requests, issues y aprobaciones), sin describir ningún comportamiento del programa que un usuario pueda ver.
