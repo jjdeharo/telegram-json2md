@@ -8,7 +8,7 @@ funciona y en cuáles no, y lo que no se ha podido probar se dice como tal.
 Este documento es una síntesis propia. **Cada afirmación indica de dónde sale**:
 el manual, el código del programa, un mensaje del grupo o la prueba hecha.
 
-Última revisión: 2 de diciembre de 2026.
+Última revisión: 22 de diciembre de 2026.
 
 ---
 
@@ -21,7 +21,7 @@ El manual de la 4.0.5 lo menciona sin más detalle: en las propiedades del proye
 se puede «añadir código personalizado».
 
 **Ojo: en la 4.0.5, el código de HEAD solo llega a la exportación como sitio web.**
-Al exportar como página única, SCORM o ePub no se incluye. Comprobado el
+Al exportar como página única (en el menú, «Página sola»), SCORM o ePub no se incluye. Comprobado el
 29-10-2026 exportando el mismo proyecto en los cuatro formatos, y en el código del
 programa: solo el exportador de sitio web lo añade, también en la versión en
 desarrollo de esa fecha. Lo mismo pasa con el cuadro **Pie de página**. En la
@@ -659,3 +659,103 @@ Firefox, a tamaño de ordenador (1280 px) y de móvil (390 px):
 No se ha probado en la vista previa del programa (solo en el sitio web exportado),
 con el modo oscuro de los estilos que lo tienen, desde el HEAD, ni en SCORM, página
 única o ePub.
+
+---
+
+## Contenido DUA: que el contenido principal no desaparezca al abrir la lectura facilitada
+
+En el iDevice **Contenido DUA**, al pulsar el icono de la lectura facilitada (o el del
+audio o el del apoyo visual) el contenido principal se esconde y en su lugar sale la
+alternativa. **No es un fallo: está hecho así** (el código del iDevice oculta todos los
+contenidos del bloque antes de mostrar la alternativa), y el principal vuelve con el
+aspa de cerrar o pulsando otra vez el mismo icono. En la 4.0.6 el editor no tiene
+ninguna opción para cambiarlo. Hay dos maneras de que se mantenga.
+
+**1. Con una regla de estilo.** Vale para todos los iDevices DUA del proyecto y para las
+tres alternativas: el contenido principal se queda a la vista y la alternativa se abre
+debajo. No afecta a otros iDevices ni cambia lo que se imprime. Dónde se pone depende de
+cómo se exporte:
+
+- **Sitio web**: en **Propiedades del proyecto → Código personalizado → HEAD**. Si el
+  cuadro ya tiene algo, se añade debajo, sin borrarlo:
+
+  ```html
+  <style>
+  .exe-udlContent .exe-udlContent-content-main { display: block !important; }
+  </style>
+  ```
+
+- **SCORM o página única** (en el menú, «Página sola»): el código del HEAD no llega a
+  esos formatos (ver «Código personalizado: dónde se pone»). La regla, sin las líneas
+  `<style>` y `</style>`, va al final del archivo `style.css` del estilo, que viaja con el
+  contenido y sirve también para el sitio web. Se puede hacer con el Editor de estilos
+  para eXeLearning (EdEX), https://exe-style-editor.github.io/, sin instalar nada:
+  1. Se carga el proyecto con **Seleccionar ELPX**.
+  2. En la pestaña **Archivos** se abre `style.css` y se pega la regla al final.
+  3. En la primera pestaña se despliega **Información y exportación** y se pulsa
+     **Guardar ELPX con el estilo modificado**.
+  4. **Hay que cambiar el nombre del estilo y su título visible** cuando lo pida. Si se
+     deja el nombre de un estilo que eXeLearning ya tiene, el programa usa el suyo, sin
+     avisar, y la regla no hace nada.
+  5. Se abre ese `.elpx` en eXeLearning y se acepta instalar el estilo cuando lo pregunte.
+     En un eXeLearning en línea puede estar desactivada la instalación de estilos; ahí
+     esta vía no sirve.
+
+**2. Sin código, con dos bloques en el mismo iDevice.** En el primer bloque se escribe el
+contenido principal, sin lectura facilitada y con **Texto del botón** vacío. Se añade un
+**Nuevo bloque**, se le pone «Lectura facilitada» en **Texto del botón** y el texto fácil
+se escribe como contenido principal de ese segundo bloque. Al pulsar el botón, el texto
+fácil se despliega debajo y el primero sigue a la vista. A cambio:
+
+- sale un botón en vez del icono, y el texto fácil no lleva las letras y las líneas más
+  separadas que eXeLearning da a la lectura facilitada;
+- con el estilo Flux, el texto del botón se lee mal (gris oscuro sobre un fondo de color);
+- al imprimir, el botón no sale y el texto fácil aparece sin título: si se va a imprimir,
+  conviene escribirle uno dentro.
+
+**Probado** el 22-12-2026 con la 4.0.6, en Chromium y en Firefox, a tamaño de ordenador
+y de móvil, sobre el contenido exportado, por dos agentes de IA por separado:
+
+- Sin la regla, el contenido principal desaparece al abrir una alternativa con los once
+  estilos del programa. Con la regla al final del `style.css`, se mantiene en los once con
+  las tres alternativas, y al cerrar queda solo el principal.
+- La regla en el `style.css` llega a sitio web, página única, SCORM 1.2, IMS y ePub (este,
+  abierto en un navegador, no en un lector de ePub). Puesta en el HEAD, solo al sitio web.
+- Los dos bloques funcionan en los once estilos.
+- Al imprimir desde el navegador (Chromium, con Base y Flux), sale lo mismo con la regla que
+  sin ella.
+- En EdEX se ha recorrido el camino hasta guardar el proyecto y exportarlo después a SCORM
+  con la regla dentro.
+
+No se ha probado en el programa abierto (ni el recorrido por el editor, ni la vista previa,
+ni instalar el estilo al abrir el proyecto): eso está mirado en el código.
+
+---
+
+## Ensanchar el panel de estructura del editor
+
+En la 4.0.6 **no se puede ensanchar** el panel de la izquierda del editor, donde está la
+estructura (el árbol de páginas): ni arrastrando el borde ni con un ajuste. Su ancho lo
+fija el programa: en el ordenador, entre 323 y 400 píxeles, por grande que sea la
+pantalla.
+
+- **Para leer un título que sale cortado** (acaba en puntos suspensivos), se deja el ratón
+  quieto encima del título, en el árbol, y aparece entero.
+- **Para que quepa en el árbol**, se le pone a la página un título corto y, en
+  **Propiedades de la página**, se marca **Título diferente en la página** y se escribe el
+  largo en **Título en la página**. El corto saldrá también en el menú del contenido
+  exportado.
+- El botón **Ocultar/Mostrar paneles** esconde la columna entera: da más sitio a la zona
+  de trabajo, no a la estructura. Si la ventana mide menos de 1200 píxeles de ancho, los
+  paneles se esconden solos, y vuelven con ese mismo botón.
+- **Ya está pedido al equipo**: incidencia
+  https://github.com/exelearning/exelearning/issues/2613, abierta el 22-10-2026, que
+  propone poder ensanchar el árbol para ver los títulos completos. El 22-12-2026 seguía
+  abierta y sin respuesta, y el cambio no estaba en la versión en desarrollo.
+
+No hay que confundirlo con el menú del contenido ya exportado, que depende del estilo.
+
+**Comprobado** el 22-12-2026 en el código de la 4.0.6 y en el de desarrollo, y midiendo el
+ancho con la hoja de estilos del programa sobre una maqueta del panel. El título diferente
+en la página se ha probado exportando a sitio web, página única y SCORM 1.2. No se ha
+probado en el programa abierto.
