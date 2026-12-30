@@ -38,7 +38,7 @@ dice qué commit corre en el NAS y si hay cambios todavía sin subir.
 
 ## El modelo de Claude
 
-El modelo está fijado en `home/.claude/settings.json` (`"model": "claude-sonnet-5-5"`; Sonnet 5 hasta el 05/10/2026),
+El modelo está fijado en `home/.claude/settings.json` (`"model": "claude-sonnet-5-6"`; Sonnet 5.5 hasta el 30/12/2026),
 con el identificador completo, para que una actualización de Claude Code no lo
 cambie sin que nadie lo decida. El porqué está en el
 [ADR 0001](adr/0001-modelo-de-claude-fijo.md).

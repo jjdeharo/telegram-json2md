@@ -53,3 +53,12 @@ A petición de Juanjo, el modelo pasa a `claude-sonnet-5-5` en
 `settings.json.bak-20261005`). Comprobado ese día con `claude -p
 --output-format json` dentro del contenedor: `modelUsage` devolvió solo
 `claude-sonnet-5-5`.
+
+## Cambio del 30/12/2026: Sonnet 5.6
+
+Aprobado por Juanjo el 22/12/2026. El modelo pasa de `claude-sonnet-5-5` a `claude-sonnet-5-6`
+en `home/.claude/settings.json` (copia del anterior en
+`settings.json.bak-20261230`), con Claude Code 2.1.358; con la 2.1.346 respondía,
+pero avisaba de modelo no reconocido. El esfuerzo no se fija: los 5.6 empiezan en
+«medio». Comprobado ese día con `claude -p --output-format json` dentro del
+contenedor: `modelUsage` devolvió solo `claude-sonnet-5-6`.
