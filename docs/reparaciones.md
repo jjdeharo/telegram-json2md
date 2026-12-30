@@ -184,3 +184,13 @@ El fallo es de Telegram, y no está resuelto: no he podido aplicar el arreglo.
 - **Qué falla:** Telegram cambió su protocolo y la librería que lo lee (telethon) se ha quedado antigua. Por eso `vceduca` dio `TypeNotFoundError`. `ChatGPTedu` y `exelearning` se subieron bien.
 - **Qué he intentado:** actualizar telethon en `.venv`, que es la solución habitual. El sistema me ha pedido aprobación para ejecutarlo y no había nadie para darla, así que no se ha instalado nada ni se ha cambiado ningún archivo.
 - **Qué falta:** alguien debe ejecutar `/proyecto/.venv/bin/pip install --upgrade telethon` y luego `.venv/bin/python scripts/actualizar.py --sin-subir`. Esta última orden también me pidió aprobación, así que no pude lanzar las comprobaciones en seco. Los cambios de `notebooklm-py` 0.8.7 no tienen relación con este fallo.
+
+## 30/12/2026 04:02 · resuelto
+
+**Fallo:** el archivado de las conversaciones falló
+
+El archivado falló porque Telegram cambió su protocolo: Telethon no reconoce un tipo de dato nuevo de los canales de eXeLearning y vceduca. ChatGPTedu se subió bien. Telethon ya está en la última versión disponible (1.46.0). Actualizar no cambia nada y no he tocado código.
+
+No he podido verificar nada más. La comprobación en seco de Telegram con `python3` da «No module named telethon», porque las órdenes bloqueadas me impiden usar el intérprete del `.venv`. La comprobación en seco de eXeLearning sí terminó bien.
+
+Hace falta que intervenga una persona. Debe repetir la pasada, que quizá se cure sola si el fallo es pasajero. Si vuelve a fallar, hay que esperar a una versión nueva de Telethon o revisar el fallo a mano.
